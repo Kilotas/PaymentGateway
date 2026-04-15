@@ -1,0 +1,76 @@
+# python cache
+**/__pycache__
+
+# virtual environments
+**/.venv
+**/venv
+
+# env files
+.env
+
+# docker
+**/.devcontainer
+
+# editors settings
+**/.pycharm
+**/.idea
+
+# log files
+**.log
+**.log.**
+
+# pickles
+**.pckl
+
+# test files
+**.test.**
+
+# data files
+**.csv
+**.xls
+**.xlsx
+# **.json
+# **.html
+
+# jupyter
+**/.ipynb_checkpoints
+**/.ipynb
+**.ipynb
+
+# configs
+**.cfg
+
+# pictures
+**.png
+**.jpg
+
+!frontend/**
+
+# binaries
+**.bin
+**.npy
+**.state
+**.bin.state
+**.id2word
+**.bin.id2word
+**.pkl
+
+# temporary files
+/temp
+
+# Environments
+.env.local
+.env.prod
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Docker data
+.docker_data
+
+# pytest
+.pytest_cache/
