@@ -8,7 +8,7 @@ from uuid import UUID
 from faststream.rabbit import RabbitMessage
 
 from app.broker import broker, dlq_exchange, dlq_queue, payments_exchange, payments_queue
-from app.config import settings
+from app.config import get_settings
 from app.core.exceptions import InvalidPaymentMessageError, PaymentProcessingError
 from app.database import async_session_factory
 from app.models.payment import PaymentStatus
@@ -40,12 +40,12 @@ class PaymentProcessor:
 
     async def _emulate_gateway(self, payment_id: UUID) -> PaymentStatus:
         delay = random.uniform(
-            settings.PAYMENT_PROCESSING_MIN_DELAY,
-            settings.PAYMENT_PROCESSING_MAX_DELAY,
+            get_settings().PAYMENT_PROCESSING_MIN_DELAY,
+            get_settings().PAYMENT_PROCESSING_MAX_DELAY,
         )
         await asyncio.sleep(delay)
 
-        if random.random() >= settings.PAYMENT_SUCCESS_RATE:
+        if random.random() >= get_settings().PAYMENT_SUCCESS_RATE:
             raise PaymentProcessingError(payment_id, "Gateway declined the payment")
 
         logger.info("Gateway approved: payment_id=%s", payment_id)
@@ -75,7 +75,7 @@ def _parse_message(msg: dict) -> PaymentMessage:
 
 async def _retry(msg: dict, attempt: int) -> None:
     """Republish message back to the main queue with incremented retry counter."""
-    delay = settings.WEBHOOK_RETRY_BASE_DELAY * (2 ** (attempt - 1))
+    delay = get_settings().WEBHOOK_RETRY_BASE_DELAY * (2 ** (attempt - 1))
     await asyncio.sleep(delay)
     await broker.publish(
         msg,
@@ -125,7 +125,7 @@ async def handle_payment(msg: dict, message: RabbitMessage) -> None:
             parsed.payment_id, attempt, exc,
         )
         await message.ack()  # always ack — routing is our responsibility
-        if attempt >= settings.WEBHOOK_MAX_RETRIES:
+        if attempt >= get_settings().WEBHOOK_MAX_RETRIES:
             await _send_to_dlq(msg, attempt, str(exc))
         else:
             await _retry(msg, attempt)

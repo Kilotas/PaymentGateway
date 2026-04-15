@@ -5,7 +5,7 @@ from uuid import UUID
 
 import aiohttp
 
-from app.config import settings
+from app.config import get_settings
 from app.core.exceptions import WebhookDeliveryError
 
 logger = logging.getLogger(__name__)
@@ -29,7 +29,7 @@ async def send_webhook(
         "currency": currency,
     }
 
-    for attempt in range(1, settings.WEBHOOK_MAX_RETRIES + 1):
+    for attempt in range(1, get_settings().WEBHOOK_MAX_RETRIES + 1):
         try:
             async with aiohttp.ClientSession() as session:
                 async with session.post(
@@ -45,16 +45,16 @@ async def send_webhook(
                         return
                     logger.warning(
                         "Webhook attempt %d/%d server error: payment_id=%s http=%s",
-                        attempt, settings.WEBHOOK_MAX_RETRIES, payment_id, response.status,
+                        attempt, get_settings().WEBHOOK_MAX_RETRIES, payment_id, response.status,
                     )
         except Exception as exc:
             logger.warning(
                 "Webhook attempt %d/%d exception: payment_id=%s error=%s",
-                attempt, settings.WEBHOOK_MAX_RETRIES, payment_id, exc,
+                attempt, get_settings().WEBHOOK_MAX_RETRIES, payment_id, exc,
             )
 
-        if attempt < settings.WEBHOOK_MAX_RETRIES:
-            delay = settings.WEBHOOK_RETRY_BASE_DELAY * (2 ** (attempt - 1))
+        if attempt < get_settings().WEBHOOK_MAX_RETRIES:
+            delay = get_settings().WEBHOOK_RETRY_BASE_DELAY * (2 ** (attempt - 1))
             await asyncio.sleep(delay)
 
-    raise WebhookDeliveryError(payment_id, settings.WEBHOOK_MAX_RETRIES)
+    raise WebhookDeliveryError(payment_id, get_settings().WEBHOOK_MAX_RETRIES)

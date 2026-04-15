@@ -2,9 +2,9 @@ import aio_pika
 from faststream.rabbit import RabbitBroker, RabbitExchange, RabbitQueue
 from faststream.rabbit.schemas import ExchangeType
 
-from app.config import settings
+from app.config import get_settings
 
-broker = RabbitBroker(settings.RABBITMQ_URL)
+broker = RabbitBroker(get_settings().RABBITMQ_URL)
 
 # ── Exchanges ──────────────────────────────────────────────────────────────
 payments_exchange = RabbitExchange(
@@ -43,7 +43,7 @@ async def declare_topology() -> None:
     RabbitMQ requires x-dead-letter-exchange to exist at queue declaration time.
     We use aio_pika directly to ensure correct declaration order.
     """
-    connection = await aio_pika.connect_robust(settings.RABBITMQ_URL)
+    connection = await aio_pika.connect_robust(get_settings().RABBITMQ_URL)
     async with connection:
         channel = await connection.channel()
 

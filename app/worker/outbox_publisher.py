@@ -2,7 +2,7 @@ import asyncio
 import logging
 
 from app.broker import broker, payments_exchange, payments_queue
-from app.config import settings
+from app.config import get_settings
 from app.core.exceptions import OutboxPublishError
 from app.database import async_session_factory
 from app.repositories.outbox import OutboxRepository
@@ -34,10 +34,10 @@ async def publish_pending_events() -> None:
 
 async def run_outbox_publisher() -> None:
     """Periodically flush the outbox until cancelled."""
-    logger.info("Outbox publisher started (interval=%.1fs)", settings.OUTBOX_POLL_INTERVAL)
+    logger.info("Outbox publisher started (interval=%.1fs)", get_settings().OUTBOX_POLL_INTERVAL)
     while True:
         try:
             await publish_pending_events()
         except OutboxPublishError as exc:
             logger.error("Outbox publish error: %s", exc)
-        await asyncio.sleep(settings.OUTBOX_POLL_INTERVAL)
+        await asyncio.sleep(get_settings().OUTBOX_POLL_INTERVAL)
